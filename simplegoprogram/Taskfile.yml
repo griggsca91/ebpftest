@@ -1,0 +1,38 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Build the Docker image
+    cmds:
+      - docker build -t random-book-server:latest .
+
+  run:
+    desc: Run the Docker container on port 8083
+    cmds:
+      - docker run -d -p 8083:8083 --name random-book-server random-book-server:latest
+
+  trace:
+    desc: Run the server with bpftrace latency tracing (privileged)
+    cmds:
+      - docker run -d --privileged -p 8083:8083 --name random-book-server random-book-server:latest sh -c "./server & sleep 1 && bpftrace /app/latency.bt 2>&1"
+
+  stop:
+    desc: Stop and remove the container
+    cmds:
+      - docker stop random-book-server 2>/dev/null || true
+      - docker rm random-book-server 2>/dev/null || true
+
+  logs:
+    desc: View container logs
+    cmds:
+      - docker logs -f random-book-server
+
+  test:
+    desc: Test the endpoint
+    cmds:
+      - curl -s http://localhost:8083/api/random-book
+
+  trace-logs:
+    desc: View bpftrace output (use after trace task)
+    cmds:
+      - docker logs random-book-server

@@ -1,0 +1,29 @@
+#!/usr/bin/env bpftrace
+
+BEGIN
+{
+    printf("Tracing main.randomBookHandler... Hit Ctrl-C to end.\n");
+}
+
+uprobe:/app/server:main.randomBookHandler
+{
+    @start[tid] = nsecs;
+}
+
+uprobe:/app/server:main.randomBookHandler+0x160
+{
+    if (@start[tid]) {
+        $latency = nsecs - @start[tid];
+        printf("randomBookHandler latency: %lld ns (%.3f ms)\n", $latency, $latency / 1000000.0);
+        delete(@start[tid]);
+    }
+}
+
+uprobe:/app/server:main.randomBookHandler+0x16c
+{
+    if (@start[tid]) {
+        $latency = nsecs - @start[tid];
+        printf("randomBookHandler latency: %lld ns (%.3f ms)\n", $latency, $latency / 1000000.0);
+        delete(@start[tid]);
+    }
+}
